@@ -65,11 +65,10 @@ public abstract class BioBuzzCycleAuto extends OpMode {
     static final int LAUNCHER_MIN_VELOCITY = 1200;      // only feed when spinning at least this fast
 
     /*
-     * Direction the windmill turns to feed the launcher. StarterBotAuto feeds with +1 and
-     * BioBuzzStarterbotTeleop feeds with -1 (both with the servo set to REVERSE), so one of them
-     * is backwards. Flip this sign if the windmill pushes elements away from the launcher.
+     * Direction the windmill turns to feed the launcher. Confirmed on the robot: -1 feeds, the
+     * same as BioBuzzStarterbotTeleop. (StarterBotAuto uses +1, which runs it backwards.)
      */
-    static final double WINDMILL_FEED_POWER = 1;
+    static final double WINDMILL_FEED_POWER = -1;
 
     static final double INTAKE_COLLECT_POWER = 1;       // intake power while picking up
     static final double INTAKE_LAUNCH_ASSIST_POWER = 0.5; // nudges stuck elements while launching
