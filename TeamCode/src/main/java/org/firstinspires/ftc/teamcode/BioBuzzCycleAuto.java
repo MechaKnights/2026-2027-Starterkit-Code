@@ -15,12 +15,13 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 /*
  * Launch - collect - relaunch autonomous for the goBILDA StarterBot (BIOBUZZ, 2026-2027).
  *
- * The robot starts against its own alliance wall with the intake touching the wall, exactly like
- * StarterBotAuto, then:
+ * The robot starts against the field wall directly in front of its Hive, with the intake
+ * touching the wall and the launcher pointing at the Hive, then:
  *   1. launches the 4 preloaded Pollen,
- *   2. backs off the wall just far enough to turn, and turns toward its Garden,
- *   3. drives into the Garden corner with the intake running to collect the 4 Pollen there,
- *   4. retraces its path back to the wall (spinning the launcher up on the way),
+ *   2. backs off the wall, turns, and drives along the wall toward its Garden corner,
+ *   3. turns to face the wall again and pushes into the Garden with the intake running to
+ *      collect the 4 Pollen lined up against the wall there,
+ *   4. retraces its path back to the start spot (spinning the launcher up on the way),
  *   5. launches what it collected,
  *   6. backs away from the wall to finish.
  *
@@ -29,8 +30,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  *
  * RED AND BLUE RUN THE SAME PATH. The BIOBUZZ field is not a mirror image, it is the same layout
  * rotated half a turn: the Red Garden is on tile A1 and the Blue Garden is on tile F6 (Event
- * Field Setup Guide, sections 6 and 8.4). Seen from its own alliance wall, each robot has its
- * Garden in the same direction, so both alliances turn the same way.
+ * Field Setup Guide, sections 6 and 8.4). That only works if Blue starts in the rotated spot
+ * too: Red on the audience wall at tile C1, Blue on the opposite wall at tile D6.
  *
  * HOW TO TUNE: everything you should need to change is in the "PATH" and "TUNING" blocks below.
  */
@@ -43,16 +44,18 @@ public abstract class BioBuzzCycleAuto extends OpMode {
      * (left) when looking down at the robot.
      *
      * START POSITION these numbers assume (measure and adjust if yours differs):
-     *   Red:  intake against the Red alliance wall, robot centered on tile A3.
-     *   Blue: intake against the Blue alliance wall, robot centered on tile F4.
-     * From there the Garden corner is 2 tiles to the robot's left along the wall. With an
-     * 18 inch robot that is about 46 inches of driving after the turn, split below into a fast
-     * approach and a slow final push into the Pollen.
+     *   Red:  intake against the audience wall, robot centered on tile C1, in front of the
+     *         Red Hive.
+     *   Blue: intake against the scoring-side wall, robot centered on tile D6, in front of the
+     *         Blue Hive.
+     * The Garden corner is 2 tiles to the robot's right along that wall (60 inches from the
+     * center of the start tile to the side wall). The Pollen sit in a row touching the wall the
+     * robot starts on, so the robot has to finish by driving straight into that wall.
      */
-    static final double WALL_CLEARANCE_IN = -6;     // back off the wall so the corners clear it in the turn
-    static final double TURN_TO_GARDEN_DEG = 90;    // turn to face the Garden corner
-    static final double GARDEN_APPROACH_IN = 34;    // fast part of the drive toward the Garden
-    static final double GARDEN_COLLECT_IN = 12;     // slow final push, intake running
+    static final double WALL_BACK_OFF_IN = -12;     // back off the wall so the robot can turn
+    static final double TURN_ALONG_WALL_DEG = -90;  // turn right, to face the Garden corner
+    static final double ALONG_WALL_IN = 50;         // drive along the wall, stopping beside the side wall
+    static final double GARDEN_COLLECT_IN = 12;     // slow push back into the wall, intake running
     static final double LEAVE_IN = -12;             // final move away from the wall
 
     static final double PRELOAD_LAUNCH_SECONDS = 5; // time allowed to launch the preloads
@@ -163,16 +166,18 @@ public abstract class BioBuzzCycleAuto extends OpMode {
      * The whole routine, in order. To change what the auto does, edit this list.
      */
     private Step[] buildSteps() {
-        double toGarden = GARDEN_APPROACH_IN + GARDEN_COLLECT_IN;
         return new Step[] {
                 Step.launch("Launch preloads", PRELOAD_LAUNCH_SECONDS),
-                Step.drive("Back off wall", WALL_CLEARANCE_IN, DRIVE_SPEED),
-                Step.rotate("Turn to Garden", TURN_TO_GARDEN_DEG, ROTATE_SPEED),
-                Step.drive("Approach Garden", GARDEN_APPROACH_IN, DRIVE_SPEED).withIntake(),
+                Step.drive("Back off wall", WALL_BACK_OFF_IN, DRIVE_SPEED),
+                Step.rotate("Turn along wall", TURN_ALONG_WALL_DEG, ROTATE_SPEED),
+                Step.drive("Drive to Garden", ALONG_WALL_IN, DRIVE_SPEED),
+                Step.rotate("Turn to Garden", -TURN_ALONG_WALL_DEG, ROTATE_SPEED).withIntake(),
                 Step.drive("Collect Pollen", GARDEN_COLLECT_IN, COLLECT_SPEED).withIntake(),
-                Step.drive("Back out of Garden", -toGarden, DRIVE_SPEED).withIntake(),
-                Step.rotate("Turn to wall", -TURN_TO_GARDEN_DEG, ROTATE_SPEED).withLauncherSpinUp(),
-                Step.drive("Return to wall", -WALL_CLEARANCE_IN, DRIVE_SPEED).withLauncherSpinUp(),
+                Step.drive("Back out of Garden", -GARDEN_COLLECT_IN, DRIVE_SPEED).withIntake(),
+                Step.rotate("Turn along wall", TURN_ALONG_WALL_DEG, ROTATE_SPEED),
+                Step.drive("Drive back to Hive", -ALONG_WALL_IN, DRIVE_SPEED).withLauncherSpinUp(),
+                Step.rotate("Turn to wall", -TURN_ALONG_WALL_DEG, ROTATE_SPEED).withLauncherSpinUp(),
+                Step.drive("Return to wall", -WALL_BACK_OFF_IN, DRIVE_SPEED).withLauncherSpinUp(),
                 Step.launch("Launch collected", CYCLE_LAUNCH_SECONDS),
                 Step.drive("Leave", LEAVE_IN, DRIVE_SPEED),
         };
