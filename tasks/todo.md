@@ -20,7 +20,7 @@ Every task ends with TEST and BUILD passing.
 
 ## Phase 1: Tank kit end to end
 
-- [ ] **Task 1: Test setup and settings classes** (M)
+- [x] **Task 1: Test setup and settings classes** (M)
   - Description: add JUnit, and create the settings hierarchy and the team file with today's tank numbers.
   - Acceptance:
     - `./gradlew :TeamCode:testDebugUnitTest` runs and passes at least one test.
@@ -30,7 +30,7 @@ Every task ends with TEST and BUILD passing.
   - Dependencies: none.
   - Files: `TeamCode/build.gradle`, `settings/Kit.java`, `settings/KitDefaults.java`, `settings/TankDefaults.java`, `TeamSettings.java`, test `settings/SettingsTest.java`.
 
-- [ ] **Task 2: Auto steps and routine builder** (M)
+- [x] **Task 2: Auto steps and routine builder** (M)
   - Description: the step data types and the builder functions students call (`drive`, `turn`, `strafe`, `launch`, `intakeOn`, `intakeOff`, `launcherOn`, `launcherOff`, `waitSeconds`, `.speed()`, `routine(name, ...)`).
   - Acceptance:
     - A routine written exactly as in the spec's code sample compiles inside `TeamSettings`.
@@ -39,7 +39,7 @@ Every task ends with TEST and BUILD passing.
   - Dependencies: Task 1.
   - Files: `auto/Step.java`, `auto/Steps.java`, `auto/Routine.java`, `auto/RoutineValidator.java`, test `auto/StepsTest.java`.
 
-- [ ] **Task 3: Step runner and Drive interface** (M)
+- [x] **Task 3: Step runner and Drive interface** (M)
   - Description: the non-blocking runner that executes a routine one step at a time against a `Drive` and the mechanisms, written test-first with fakes.
   - Acceptance:
     - Steps run in order; a move finishes when the drive reports done or its timeout passes.
@@ -49,7 +49,7 @@ Every task ends with TEST and BUILD passing.
   - Dependencies: Task 2.
   - Files: `drive/Drive.java`, `auto/StepRunner.java`, `auto/RobotActions.java`, test `auto/StepRunnerTest.java`, test fakes.
 
-- [ ] **Task 4: Shared mechanisms** (S)
+- [x] **Task 4: Shared mechanisms** (S)
   - Description: `Launcher` and `Intake` wrappers used by auto and teleop, with the feed-only-at-speed rule and the confirmed windmill direction.
   - Acceptance:
     - The feed decision (at speed or not) is a pure function with tests.
@@ -59,7 +59,7 @@ Every task ends with TEST and BUILD passing.
   - Dependencies: Task 1.
   - Files: `mechanisms/Launcher.java`, `mechanisms/Intake.java`, `mechanisms/FeedLogic.java`, test `mechanisms/FeedLogicTest.java`.
 
-- [ ] **Task 5: TankDrive** (M)
+- [x] **Task 5: TankDrive** (M)
   - Description: 2-motor driving behind the `Drive` interface: encoder distance for `drive`, gyro heading for `turn`, encoder-turn fallback when no IMU is configured.
   - Acceptance:
     - Inches to ticks and heading error math are pure and tested (including wrap-around at 180 degrees).
@@ -69,13 +69,14 @@ Every task ends with TEST and BUILD passing.
   - Dependencies: Task 3.
   - Files: `drive/TankDrive.java`, `drive/DriveMath.java`, `drive/Heading.java`, test `drive/DriveMathTest.java`.
 
-- [ ] **Task 6: RoutineAuto and dynamic registration** (M)
+- [x] **Task 6: RoutineAuto and dynamic registration** (M)
   - Description: one autonomous OpMode class that runs a named routine, and a registrar that creates one Driver Station entry per routine for the selected kit only.
   - Acceptance:
     - With `kit = Kit.TANK`, the Driver Station lists one auto per routine in `TeamSettings` and no mecanum programs.
     - A validation error shows on the Driver Station at INIT and the routine does not start.
     - Telemetry shows step number, step name, elapsed time, and launcher speed.
   - Verify: TEST, BUILD, install on the tank robot and confirm the list.
+  - Status 2026-11-29: code complete, TEST and BUILD pass. The Driver Station list is not yet confirmed on a robot; that happens at Checkpoint A.
   - Dependencies: Tasks 3, 4, 5.
   - Files: `opmodes/Registrar.java`, `opmodes/RoutineAuto.java`, `opmodes/RobotFactory.java`.
 

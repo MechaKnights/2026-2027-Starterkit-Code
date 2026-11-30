@@ -104,7 +104,7 @@ A future `goTo(place)` step is a new step type plus a table of places; it needs 
 
 ### Kit selection and Driver Station programs
 
-`TeamSettings` names the kit once (`Kit.TANK` or `Kit.MECANUM`).
+`TeamSettings` names the kit once, by the defaults class it extends (`extends TankDefaults` or `extends MecanumDefaults`).
 Programs are registered dynamically, so a team sees only its own kit's teleop, routines, and calibration programs.
 
 ### Turning uses the gyro on both kits
@@ -197,10 +197,8 @@ The team file is the style that matters most.
 It must read like a list of facts, with no logic.
 
 ```java
-public class TeamSettings extends TankDefaults {
+public class TeamSettings extends TankDefaults {   // or MecanumDefaults
     {
-        kit = Kit.TANK;
-
         // Launcher
         launcherTargetVelocity = 1250;   // encoder ticks per second
         launcherMinVelocity = 1200;      // only feed above this speed
