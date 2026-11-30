@@ -81,3 +81,4 @@ lint/tmp/
 # lint/reports/
 # Installable app copied here by every build
 dist/
+robot-info/

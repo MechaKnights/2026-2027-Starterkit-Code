@@ -11,10 +11,16 @@ import org.firstinspires.ftc.teamcode.settings.MecanumDefaults;
 public class TeamSettings extends MecanumDefaults {
     {
         // ---- Names in your robot configuration (change these if yours are different) ----
-        frontLeftDriveName = "front_left_drive";
-        frontRightDriveName = "front_right_drive";
-        backLeftDriveName = "back_left_drive";
-        backRightDriveName = "back_right_drive";
+        // These match the "bio buzz" configuration on the mecanum robot.
+        frontLeftDriveName = "Front Left Wheel";
+        frontRightDriveName = "Front Right Wheel";
+        backLeftDriveName = "Back Left Wheel";
+        backRightDriveName = "Back Right Wheel";
+        launcherName = "shooter";
+        intakeName = "picker upper";
+        leftIntakeServoName = "Left Servo";
+        rightIntakeServoName = "Right Servo";
+        windmillName = "windmill";
 
         // ---- Launcher ----
         launcherTargetVelocity = 1250;   // encoder ticks per second
