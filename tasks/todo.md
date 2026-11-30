@@ -89,6 +89,7 @@ Every task ends with TEST and BUILD passing.
 - [ ] Review with the human before proceeding. Record date and robot here.
 
 - [ ] **Task 7: Tank teleop and removal of old programs** (S)
+  - Status 2026-11-29: `TankTeleop` is written and registered as "TeleOp: 2-Motor". The four old programs are NOT deleted yet; that waits for Checkpoint A.
   - Description: `TankTeleop` on the shared mechanisms with the same controls as today, then delete the four old programs.
   - Acceptance:
     - Controls match `BioBuzzStarterbotTeleop` (arcade drive, triggers for intake, bumpers for launcher and feed).
@@ -100,7 +101,7 @@ Every task ends with TEST and BUILD passing.
 
 ## Phase 2: Calibration and student guide
 
-- [ ] **Task 8: Calibration store** (S)
+- [x] **Task 8: Calibration store** (S)
   - Description: the calibration values, their defaults, and loading and saving a key-value file on the Control Hub.
   - Acceptance:
     - Save then load returns identical values; unknown keys are ignored; a missing or corrupt file yields defaults and a notice.
@@ -110,17 +111,18 @@ Every task ends with TEST and BUILD passing.
   - Dependencies: Task 5.
   - Files: `calibration/Calibration.java`, `calibration/CalibrationStore.java`, `calibration/CalibrationMath.java`, tests for each, small edits to `drive/TankDrive.java` and `mechanisms/Launcher.java`.
 
-- [ ] **Task 9: Calibration programs** (M)
+- [x] **Task 9: Calibration programs** (M)
   - Description: Driver Station programs for drive distance, launcher speed control, motor direction check, and encoder turn scale.
   - Acceptance:
     - Drive: robot drives a set distance, student dials in the measured distance with the gamepad, value saves on confirm.
     - Launcher and turn scale run with no student input beyond start and confirm.
     - Direction check reports each motor as pass or fail and changes nothing by itself.
   - Verify: TEST, BUILD, run each on the tank robot.
+  - Status 2026-11-29: code complete for Tasks 8 to 10, TEST and BUILD pass. None of the calibration programs has run on a robot; that happens at Checkpoint B.
   - Dependencies: Task 8.
   - Files: `opmodes/calibrate/CalibrateDrive.java`, `CalibrateLauncher.java`, `CalibrateTurn.java`, `CheckMotorDirections.java`, `opmodes/Registrar.java`.
 
-- [ ] **Task 10: Calibration View and Edit** (S)
+- [x] **Task 10: Calibration View and Edit** (S)
   - Description: a program that lists every saved value, edits any of them with the gamepad, and resets one or all.
   - Acceptance:
     - Every value in `Calibration` appears with its unit and its default.

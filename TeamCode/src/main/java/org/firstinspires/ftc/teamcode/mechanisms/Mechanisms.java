@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.auto.RobotActions;
+import org.firstinspires.ftc.teamcode.calibration.Calibration;
 import org.firstinspires.ftc.teamcode.settings.KitDefaults;
 
 /** The launcher and intake working together. Shared by autonomous and teleop on every kit. */
@@ -12,9 +13,9 @@ public final class Mechanisms implements RobotActions {
     private final Intake intake;
     private boolean feeding = false;
 
-    public Mechanisms(HardwareMap map, KitDefaults settings) {
+    public Mechanisms(HardwareMap map, KitDefaults settings, Calibration calibration) {
         this.settings = settings;
-        this.launcher = new Launcher(map, settings);
+        this.launcher = new Launcher(map, settings, calibration);
         this.intake = new Intake(map, settings);
     }
 

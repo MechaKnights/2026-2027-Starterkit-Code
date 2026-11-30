@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.auto.Step;
+import org.firstinspires.ftc.teamcode.calibration.Calibration;
 import org.firstinspires.ftc.teamcode.mechanisms.ConfigError;
 import org.firstinspires.ftc.teamcode.mechanisms.Hardware;
 import org.firstinspires.ftc.teamcode.settings.TankDefaults;
@@ -20,10 +21,11 @@ import java.util.Locale;
  * accurate than counting wheel rotations because it does not care about wheel slip. If no gyro
  * is in the robot configuration, turn() falls back to counting wheel rotations.
  */
-public final class TankDrive implements Drive {
+public final class TankDrive implements Drive, MotorCheck {
     private enum Mode { IDLE, DRIVE, GYRO_TURN, ENCODER_TURN }
 
     private final TankDefaults settings;
+    private final Calibration calibration;
     private final DcMotor left;
     private final DcMotor right;
     private final IMU imu;
@@ -34,9 +36,11 @@ public final class TankDrive implements Drive {
     private double targetHeading = 0;
     private double turnMaxPower;
     private double settledSince = Double.NaN;
+    private boolean manualMode = false;
 
-    public TankDrive(HardwareMap map, TankDefaults settings) {
+    public TankDrive(HardwareMap map, TankDefaults settings, Calibration calibration) {
         this.settings = settings;
+        this.calibration = calibration;
         left = Hardware.get(map, DcMotor.class, settings.leftDriveName, "left drive motor", "leftDriveName");
         right = Hardware.get(map, DcMotor.class, settings.rightDriveName, "right drive motor", "rightDriveName");
 
@@ -90,14 +94,13 @@ public final class TankDrive implements Drive {
                 // small error in one turn is corrected by the next instead of adding up.
                 targetHeading = Heading.wrap(targetHeading + move.amount);
                 if (imu != null) {
+                    manualMode = false;
                     mode = Mode.GYRO_TURN;
                     turnMaxPower = move.speedOr(settings.turnSpeed);
                     left.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                     right.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                 } else {
-                    int ticks = ticks(DriveMath.tankTurnInches(move.amount, settings.trackWidthMm));
-                    beginPositionMove(Mode.ENCODER_TURN, -ticks, ticks,
-                            move.speedOr(settings.encoderTurnSpeed));
+                    beginEncoderTurn(move.amount, move.speedOr(settings.encoderTurnSpeed));
                 }
                 break;
             default:
@@ -106,12 +109,28 @@ public final class TankDrive implements Drive {
         }
     }
 
+    /**
+     * Turns by counting wheel rotations, ignoring the gyro. Used when there is no gyro, and by
+     * the turn calibration program, which compares this against the gyro.
+     */
+    public void beginEncoderTurn(double degrees, double power) {
+        settledSince = Double.NaN;
+        int ticks = (int) Math.round(rawTicks(DriveMath.tankTurnInches(degrees, settings.trackWidthMm))
+                * calibration.get(Calibration.ENCODER_TURN_SCALE));
+        beginPositionMove(Mode.ENCODER_TURN, -ticks, ticks, power);
+    }
+
+    /** Encoder ticks for a straight distance, corrected by this robot's drive calibration. */
     private int ticks(double inches) {
-        return (int) Math.round(DriveMath.inchesToTicks(
-                inches, settings.wheelDiameterMm, settings.driveTicksPerRev));
+        return (int) Math.round(rawTicks(inches) * calibration.get(Calibration.DRIVE_SCALE));
+    }
+
+    private double rawTicks(double inches) {
+        return DriveMath.inchesToTicks(inches, settings.wheelDiameterMm, settings.driveTicksPerRev);
     }
 
     private void beginPositionMove(Mode newMode, int leftDelta, int rightDelta, double power) {
+        manualMode = false;
         mode = newMode;
         leftTarget = left.getCurrentPosition() + leftDelta;
         rightTarget = right.getCurrentPosition() + rightDelta;
@@ -160,11 +179,51 @@ public final class TankDrive implements Drive {
 
     @Override
     public void stop() {
+        manualMode = false;
         mode = Mode.IDLE;
         left.setPower(0);
         right.setPower(0);
         left.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         right.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+    }
+
+    /** Driver control: power for each side, from -1 to 1. */
+    public void manual(double leftPower, double rightPower) {
+        if (!manualMode) {
+            manualMode = true;
+            mode = Mode.IDLE;
+            left.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            right.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        }
+        left.setPower(DriveMath.clamp(leftPower, -1, 1));
+        right.setPower(DriveMath.clamp(rightPower, -1, 1));
+    }
+
+    // ---- MotorCheck: used by the motor direction check ----
+
+    @Override
+    public int motorCount() {
+        return 2;
+    }
+
+    @Override
+    public String motorName(int index) {
+        return index == 0 ? settings.leftDriveName : settings.rightDriveName;
+    }
+
+    @Override
+    public String reversedSettingName(int index) {
+        return index == 0 ? "leftDriveReversed" : "rightDriveReversed";
+    }
+
+    @Override
+    public void setMotorPower(int index, double power) {
+        manual(index == 0 ? power : 0, index == 1 ? power : 0);
+    }
+
+    @Override
+    public int motorPosition(int index) {
+        return (index == 0 ? left : right).getCurrentPosition();
     }
 
     @Override

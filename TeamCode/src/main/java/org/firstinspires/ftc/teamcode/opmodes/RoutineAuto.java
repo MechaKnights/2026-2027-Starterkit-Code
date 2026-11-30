@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.TeamSettings;
 import org.firstinspires.ftc.teamcode.auto.Routine;
 import org.firstinspires.ftc.teamcode.auto.RoutineValidator;
 import org.firstinspires.ftc.teamcode.auto.StepRunner;
+import org.firstinspires.ftc.teamcode.calibration.CalibrationStore;
 import org.firstinspires.ftc.teamcode.drive.Drive;
 import org.firstinspires.ftc.teamcode.mechanisms.Mechanisms;
 import org.firstinspires.ftc.teamcode.settings.KitDefaults;
@@ -27,6 +28,7 @@ public final class RoutineAuto extends OpMode {
     private final ElapsedTime timer = new ElapsedTime();
     private final List<String> problems = new ArrayList<>();
     private Routine routine;
+    private CalibrationStore.Loaded calibration;
     private Drive drive;
     private Mechanisms mechanisms;
     private StepRunner runner;
@@ -48,8 +50,9 @@ public final class RoutineAuto extends OpMode {
             routine = settings.routines().get(routineIndex);
             problems.addAll(RoutineValidator.validate(settings.kit, routine));
             if (problems.isEmpty()) {
-                mechanisms = new Mechanisms(hardwareMap, settings);
-                drive = RobotFactory.drive(hardwareMap, settings);
+                calibration = RobotFactory.loadCalibration();
+                mechanisms = new Mechanisms(hardwareMap, settings, calibration.calibration);
+                drive = RobotFactory.drive(hardwareMap, settings, calibration.calibration);
                 runner = new StepRunner(routine, drive, mechanisms, settings.moveTimeoutSeconds);
             }
         } catch (RuntimeException e) {
@@ -72,6 +75,10 @@ public final class RoutineAuto extends OpMode {
             return;
         }
         telemetry.addData("Routine", "%s (%d steps)", routine.name, routine.steps.size());
+        telemetry.addData("Calibration", calibration.summary());
+        for (String notice : calibration.notices) {
+            telemetry.addLine("! " + notice);
+        }
         telemetry.addData("Drive", drive.status());
         telemetry.addLine("Ready.");
     }
