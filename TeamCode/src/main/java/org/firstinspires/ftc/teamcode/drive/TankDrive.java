@@ -1,11 +1,8 @@
 package org.firstinspires.ftc.teamcode.drive;
 
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.IMU;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.auto.Step;
 import org.firstinspires.ftc.teamcode.calibration.Calibration;
 import org.firstinspires.ftc.teamcode.mechanisms.ConfigError;
@@ -28,14 +25,14 @@ public final class TankDrive implements Drive, MotorCheck {
     private final Calibration calibration;
     private final DcMotor left;
     private final DcMotor right;
-    private final IMU imu;
+    private final Gyro gyro;
+    private final Settle settle = new Settle();
 
     private Mode mode = Mode.IDLE;
     private int leftTarget;
     private int rightTarget;
     private double targetHeading = 0;
     private double turnMaxPower;
-    private double settledSince = Double.NaN;
     private boolean manualMode = false;
 
     public TankDrive(HardwareMap map, TankDefaults settings, Calibration calibration) {
@@ -53,36 +50,22 @@ public final class TankDrive implements Drive, MotorCheck {
         left.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         right.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        imu = map.tryGet(IMU.class, settings.imuName);
-        if (imu != null) {
-            RevHubOrientationOnRobot orientation;
-            try {
-                orientation = new RevHubOrientationOnRobot(
-                        RevHubOrientationOnRobot.LogoFacingDirection.valueOf(settings.hubLogoFacing.name()),
-                        RevHubOrientationOnRobot.UsbFacingDirection.valueOf(settings.hubUsbFacing.name()));
-            } catch (RuntimeException e) {
-                throw new ConfigError("hubLogoFacing " + settings.hubLogoFacing + " with hubUsbFacing "
-                        + settings.hubUsbFacing + " is not a possible way to mount a Control Hub. "
-                        + "Check both settings in TeamSettings.");
-            }
-            imu.initialize(new IMU.Parameters(orientation));
-            imu.resetYaw();
-        }
+        gyro = new Gyro(map, settings);
     }
 
     /** True when turns are steered by the gyro, false when they count wheel rotations. */
     public boolean hasGyro() {
-        return imu != null;
+        return gyro.isPresent();
     }
 
     /** Degrees turned since INIT; left is positive. Zero when there is no gyro. */
     public double heading() {
-        return imu == null ? 0 : imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+        return gyro.heading();
     }
 
     @Override
     public void begin(Step move, double nowSeconds) {
-        settledSince = Double.NaN;
+        settle.reset();
         switch (move.type) {
             case DRIVE: {
                 int ticks = ticks(move.amount);
@@ -93,7 +76,7 @@ public final class TankDrive implements Drive, MotorCheck {
                 // Aim at where the robot SHOULD be pointing, not where it happens to be, so a
                 // small error in one turn is corrected by the next instead of adding up.
                 targetHeading = Heading.wrap(targetHeading + move.amount);
-                if (imu != null) {
+                if (gyro.isPresent()) {
                     manualMode = false;
                     mode = Mode.GYRO_TURN;
                     turnMaxPower = move.speedOr(settings.turnSpeed);
@@ -114,7 +97,7 @@ public final class TankDrive implements Drive, MotorCheck {
      * the turn calibration program, which compares this against the gyro.
      */
     public void beginEncoderTurn(double degrees, double power) {
-        settledSince = Double.NaN;
+        settle.reset();
         int ticks = (int) Math.round(rawTicks(DriveMath.tankTurnInches(degrees, settings.trackWidthMm))
                 * calibration.get(Calibration.ENCODER_TURN_SCALE));
         beginPositionMove(Mode.ENCODER_TURN, -ticks, ticks, power);
@@ -167,14 +150,7 @@ public final class TankDrive implements Drive, MotorCheck {
                 return true;
         }
 
-        if (!arrived) {
-            settledSince = Double.NaN;
-            return false;
-        }
-        if (Double.isNaN(settledSince)) {
-            settledSince = nowSeconds;
-        }
-        return nowSeconds - settledSince >= settings.moveSettleSeconds;
+        return settle.update(arrived, nowSeconds, settings.moveSettleSeconds);
     }
 
     @Override
@@ -228,10 +204,10 @@ public final class TankDrive implements Drive, MotorCheck {
 
     @Override
     public String status() {
-        String gyro = imu == null
+        String gyroText = !gyro.isPresent()
                 ? "NO GYRO, turns use wheel encoders"
                 : String.format(Locale.US, "heading %.1f, target %.1f", heading(), targetHeading);
         return String.format(Locale.US, "%s | wheels L %d R %d",
-                gyro, left.getCurrentPosition(), right.getCurrentPosition());
+                gyroText, left.getCurrentPosition(), right.getCurrentPosition());
     }
 }

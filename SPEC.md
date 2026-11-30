@@ -163,8 +163,8 @@ cd /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code && ANDROID_HOME=~/Library
 # Run unit tests
 cd /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code && ANDROID_HOME=~/Library/Android/sdk JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :TeamCode:testDebugUnitTest
 
-# Install on a connected Control Hub
-~/Library/Android/sdk/platform-tools/adb install -r /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code/TeamCode/build/outputs/apk/debug/TeamCode-debug.apk
+# Install on a connected Control Hub (every build copies the app to dist/, which git ignores)
+~/Library/Android/sdk/platform-tools/adb install -r /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code/dist/TeamCode-debug.apk
 ```
 
 There is no lint task in this project.

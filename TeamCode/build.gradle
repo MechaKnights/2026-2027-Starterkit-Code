@@ -28,3 +28,12 @@ dependencies {
     implementation project(':FtcRobotController')
     testImplementation 'junit:junit:4.13.2'
 }
+
+// After every debug build, copy the installable app to dist/ at the project root, so it is
+// always in the same easy-to-find place. dist/ is ignored by git.
+tasks.register('copyApkToDist', Copy) {
+    from layout.buildDirectory.dir('outputs/apk/debug')
+    include 'TeamCode-debug.apk'
+    into rootProject.layout.projectDirectory.dir('dist')
+}
+tasks.matching { it.name == 'assembleDebug' }.configureEach { finalizedBy 'copyApkToDist' }

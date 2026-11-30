@@ -28,6 +28,7 @@ public final class Registrar {
     static final String GROUP = "Team";
     static final String CALIBRATION_GROUP = "Team Calibration";
     static final String TANK_TELEOP = "TeleOp: 2-Motor";
+    static final String MECANUM_TELEOP = "TeleOp: Mecanum";
 
     @OpModeRegistrar
     public static void register(OpModeManager manager) {
@@ -46,6 +47,10 @@ public final class Registrar {
             teleop = TANK_TELEOP;
             manager.register(meta(teleop, GROUP, OpModeMeta.Flavor.TELEOP, null), new TankTeleop());
             manager.register(tool("Calibrate: Turn (no-gyro backup)"), new CalibrateEncoderTurn());
+        } else if (settings.kit == Kit.MECANUM) {
+            teleop = MECANUM_TELEOP;
+            manager.register(meta(teleop, GROUP, OpModeMeta.Flavor.TELEOP, null), new MecanumTeleop());
+            manager.register(tool("Calibrate: Strafe Distance"), new CalibrateDistance(true));
         }
         manager.register(tool("Calibrate: Drive Distance"), new CalibrateDistance(false));
         manager.register(tool("Calibrate: Launcher"), new CalibrateLauncher());

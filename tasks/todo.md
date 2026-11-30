@@ -140,6 +140,7 @@ Every task ends with TEST and BUILD passing.
 - [ ] Review with the human before proceeding. Record date and robot here.
 
 - [ ] **Task 11: Student guide and the student test** (S)
+  - Status 2026-11-29: `docs/TUNING.md` and `docs/examples/TeamSettings-mecanum.java.txt` are written. The student test and the pull test are not done.
   - Description: `docs/TUNING.md` covering the settings file, writing a routine, calibration, and updating without losing settings.
   - Acceptance:
     - One sentence per line; no em dashes; every command works from any directory.
@@ -151,7 +152,7 @@ Every task ends with TEST and BUILD passing.
 
 ## Phase 3: Mecanum on encoders and gyro
 
-- [ ] **Task 12: MecanumDrive** (M)
+- [x] **Task 12: MecanumDrive** (M)
   - Description: 4-motor driving behind the `Drive` interface: `drive`, `turn`, and `strafe` using drive motor encoders with gyro heading hold. No odometry.
   - Acceptance:
     - Wheel-target math for drive and strafe is pure and tested.
@@ -162,6 +163,7 @@ Every task ends with TEST and BUILD passing.
   - Files: `settings/MecanumDefaults.java`, `drive/MecanumDrive.java`, `drive/MecanumMath.java`, test `drive/MecanumMathTest.java`.
 
 - [ ] **Task 13: Mecanum teleop, registration, and strafe calibration** (M)
+  - Status 2026-11-29: code complete for Tasks 12 and 13, TEST and BUILD pass. Motor names, directions, and wheel size are unconfirmed defaults. Nothing has run on the mecanum robot; that happens at Checkpoint C.
   - Description: `MecanumTeleop` on the shared mechanisms, kit filtering for mecanum, and a strafe distance calibration program.
   - Acceptance:
     - With `kit = Kit.MECANUM`, only mecanum programs are listed (criterion 7).

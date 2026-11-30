@@ -6,9 +6,12 @@ import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.calibration.Calibration;
 import org.firstinspires.ftc.teamcode.calibration.CalibrationStore;
 import org.firstinspires.ftc.teamcode.drive.Drive;
+import org.firstinspires.ftc.teamcode.drive.MecanumDrive;
 import org.firstinspires.ftc.teamcode.drive.TankDrive;
 import org.firstinspires.ftc.teamcode.mechanisms.ConfigError;
 import org.firstinspires.ftc.teamcode.settings.KitDefaults;
+import org.firstinspires.ftc.teamcode.settings.MecanumDefaults;
+import org.firstinspires.ftc.teamcode.settings.MecanumDriveMode;
 import org.firstinspires.ftc.teamcode.settings.TankDefaults;
 
 import java.io.File;
@@ -30,6 +33,14 @@ public final class RobotFactory {
         if (settings instanceof TankDefaults) {
             return new TankDrive(map, (TankDefaults) settings, calibration);
         }
-        throw new ConfigError("The " + settings.kit + " kit is not supported by this version of the code yet.");
+        if (settings instanceof MecanumDefaults) {
+            MecanumDefaults mecanum = (MecanumDefaults) settings;
+            if (mecanum.mecanumDriveMode == MecanumDriveMode.PEDRO) {
+                throw new ConfigError("mecanumDriveMode is set to PEDRO, but Pedro Pathing is not in "
+                        + "this version of the code yet. Set it to ENCODER_GYRO in TeamSettings.");
+            }
+            return new MecanumDrive(map, mecanum, calibration);
+        }
+        throw new ConfigError("TeamSettings must extend TankDefaults or MecanumDefaults.");
     }
 }
