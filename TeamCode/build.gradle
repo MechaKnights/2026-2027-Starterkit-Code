@@ -29,11 +29,46 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
 
-// After every debug build, copy the installable app to dist/ at the project root, so it is
-// always in the same easy-to-find place. dist/ is ignored by git.
-tasks.register('copyApkToDist', Copy) {
-    from layout.buildDirectory.dir('outputs/apk/debug')
-    include 'TeamCode-debug.apk'
-    into rootProject.layout.projectDirectory.dir('dist')
+// ---------------------------------------------------------------------------------------------
+// Which kit is this app for?
+//
+// A normal build uses TeamSettings.java exactly as the team wrote it.
+// Adding -Pkit=mecanum builds the mecanum starting file (docs/examples/TeamSettings-mecanum.java.txt)
+// in its place, without touching TeamSettings.java. The maintainer uses this to hand out one app
+// per kit from the same code.
+// ---------------------------------------------------------------------------------------------
+def teamSettingsFile = file('src/main/java/org/firstinspires/ftc/teamcode/TeamSettings.java')
+def mecanumExampleFile = rootProject.file('docs/examples/TeamSettings-mecanum.java.txt')
+def kitOverride = providers.gradleProperty('kit').orNull
+if (kitOverride != null && kitOverride != 'mecanum') {
+    throw new GradleException("Unknown kit '" + kitOverride + "'. Use -Pkit=mecanum, or leave -Pkit off to build TeamSettings.java as it is.")
 }
-tasks.matching { it.name == 'assembleDebug' }.configureEach { finalizedBy 'copyApkToDist' }
+def settingsInUse = kitOverride == 'mecanum' ? mecanumExampleFile : teamSettingsFile
+// Read the kit from the class line itself, so a mention in a comment does not count.
+def kitLabel = (settingsInUse.text =~ /(?m)^\s*public\s+class\s+TeamSettings\s+extends\s+MecanumDefaults\b/).find() ? 'mecanum' : '2motor'
+
+if (kitOverride == 'mecanum') {
+    def exampleSourceDir = layout.buildDirectory.dir('generated/kitSettings/java')
+    def copyKitSettings = tasks.register('copyKitSettings', Copy) {
+        from mecanumExampleFile
+        into exampleSourceDir.map { it.dir('org/firstinspires/ftc/teamcode') }
+        rename { 'TeamSettings.java' }
+    }
+    android.sourceSets.main.java.srcDir(exampleSourceDir)
+    tasks.withType(JavaCompile).configureEach {
+        dependsOn copyKitSettings
+        exclude { it.file == teamSettingsFile }
+    }
+}
+
+// After every successful debug build, copy the installable app to dist/ at the project root,
+// named for its kit, so it is always in the same easy-to-find place. dist/ is ignored by git.
+def builtApk = layout.buildDirectory.file('outputs/apk/debug/TeamCode-debug.apk').get().asFile
+def distApk = rootProject.file('dist/TeamCode-' + kitLabel + '-debug.apk')
+tasks.matching { it.name == 'assembleDebug' }.configureEach {
+    doLast {
+        distApk.parentFile.mkdirs()
+        java.nio.file.Files.copy(builtApk.toPath(), distApk.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}

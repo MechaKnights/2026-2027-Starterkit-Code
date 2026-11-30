@@ -157,14 +157,19 @@ Otherwise the mecanum kit competes on `ENCODER_GYRO` and Pedro follows the next 
 All commands run from any directory.
 
 ```bash
-# Build the installable app
+# Build the app for the kit named in TeamSettings.java (2-motor in this repository)
 cd /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code && ANDROID_HOME=~/Library/Android/sdk JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :TeamCode:assembleDebug
+
+# Build the mecanum app from the mecanum starting file, without touching TeamSettings.java
+cd /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code && ANDROID_HOME=~/Library/Android/sdk JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :TeamCode:assembleDebug -Pkit=mecanum
 
 # Run unit tests
 cd /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code && ANDROID_HOME=~/Library/Android/sdk JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :TeamCode:testDebugUnitTest
 
-# Install on a connected Control Hub (every build copies the app to dist/, which git ignores)
-~/Library/Android/sdk/platform-tools/adb install -r /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code/dist/TeamCode-debug.apk
+# Install on a connected Control Hub.
+# Every build copies the app to dist/ (which git ignores), named for its kit.
+~/Library/Android/sdk/platform-tools/adb install -r /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code/dist/TeamCode-2motor-debug.apk
+~/Library/Android/sdk/platform-tools/adb install -r /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code/dist/TeamCode-mecanum-debug.apk
 ```
 
 There is no lint task in this project.

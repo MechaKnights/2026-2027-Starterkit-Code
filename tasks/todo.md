@@ -14,7 +14,12 @@ cd /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code && ANDROID_HOME=~/Library
 
 # BUILD
 cd /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code && ANDROID_HOME=~/Library/Android/sdk JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :TeamCode:assembleDebug
+
+# BUILD the mecanum app (uses docs/examples/TeamSettings-mecanum.java.txt)
+cd /Users/jhumes/Code/Custom/2026-2027-Starterkit-Code && ANDROID_HOME=~/Library/Android/sdk JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :TeamCode:assembleDebug -Pkit=mecanum
 ```
+
+Builds land in `/Users/jhumes/Code/Custom/2026-2027-Starterkit-Code/dist/` as `TeamCode-2motor-debug.apk` and `TeamCode-mecanum-debug.apk`.
 
 Every task ends with TEST and BUILD passing.
 
@@ -82,14 +87,15 @@ Every task ends with TEST and BUILD passing.
 
 ### Checkpoint A: tank auto on the real robot (Mon 11/30)
 
-- [ ] TEST and BUILD pass.
+- [x] TEST and BUILD pass.
+- Status 2026-11-30: the mentor reported "everything worked" on the 2-motor robot. The individual measurements below were not reported one by one.
 - [ ] The "Cycle" routine from `TeamSettings.java` runs start to finish inside 30 seconds (success criterion 2).
 - [ ] A 90 degree `turn` ends within 3 degrees (first half of criterion 3).
 - [ ] Reordering two steps in `TeamSettings.java`, reinstalling, and re-running shows the new order.
 - [ ] Review with the human before proceeding. Record date and robot here.
 
-- [ ] **Task 7: Tank teleop and removal of old programs** (S)
-  - Status 2026-11-29: `TankTeleop` is written and registered as "TeleOp: 2-Motor". The four old programs are NOT deleted yet; that waits for Checkpoint A.
+- [x] **Task 7: Tank teleop and removal of old programs** (S)
+  - Status 2026-11-30: the five old program files are deleted after the mentor reported the 2-motor robot working on the new framework.
   - Description: `TankTeleop` on the shared mechanisms with the same controls as today, then delete the four old programs.
   - Acceptance:
     - Controls match `BioBuzzStarterbotTeleop` (arcade drive, triggers for intake, bumpers for launcher and feed).
