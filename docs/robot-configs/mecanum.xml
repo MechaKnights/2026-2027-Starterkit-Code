@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<Robot type="FirstInspires-FTC">
+    <LynxUsbDevice name="Control Hub Portal" serialNumber="(embedded)" parentModuleAddress="173">
+        <LynxModule name="Control Hub" port="173">
+            <goBILDA5202SeriesMotor name="Back Right Wheel" port="0" />
+            <goBILDA5202SeriesMotor name="Front Right Wheel" port="1" />
+            <goBILDA5202SeriesMotor name="Back Left Wheel" port="2" />
+            <goBILDA5202SeriesMotor name="Front Left Wheel" port="3" />
+            <ContinuousRotationServo name="Right Servo" port="0" />
+            <ContinuousRotationServo name="Left Servo" port="5" />
+            <ControlHubImuBHI260AP name="imu" port="0" bus="0" />
+        </LynxModule>
+        <LynxModule name="Expansion Hub 2" port="2">
+            <goBILDA5202SeriesMotor name="picker upper" port="1" />
+            <goBILDA5202SeriesMotor name="shooter" port="3" />
+            <ContinuousRotationServo name="windmill" port="5" />
+        </LynxModule>
+    </LynxUsbDevice>
+</Robot>
