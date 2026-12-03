@@ -211,8 +211,11 @@ public final class MecanumDrive implements Drive, MotorCheck {
 
     @Override
     public String status() {
-        return String.format(Locale.US, "heading %.1f, target %.1f | %s, %.1f in to go",
+        return String.format(Locale.US,
+                "heading %.1f, target %.1f | %s, %.1f in to go | wheels FL %d FR %d BL %d BR %d",
                 gyro.heading(), targetHeading, mode, mode == Mode.DRIVE || mode == Mode.STRAFE
-                        ? lastErrorInches : 0.0);
+                        ? lastErrorInches : 0.0,
+                motors[0].getCurrentPosition(), motors[1].getCurrentPosition(),
+                motors[2].getCurrentPosition(), motors[3].getCurrentPosition());
     }
 }

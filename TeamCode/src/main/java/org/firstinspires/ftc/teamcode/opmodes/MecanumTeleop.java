@@ -64,6 +64,7 @@ public final class MecanumTeleop extends OpMode {
         double intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
         mechanisms.applyManual(gamepad1.right_bumper, gamepad1.left_bumper, intakePower);
 
+        telemetry.addData("Heading", "%.1f degrees (left is positive)", drive.heading());
         telemetry.addData("Launcher", "%.0f ticks/s%s",
                 mechanisms.launcherVelocity(), mechanisms.isFeeding() ? " (feeding)" : "");
     }

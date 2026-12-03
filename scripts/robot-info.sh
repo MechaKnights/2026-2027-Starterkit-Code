@@ -18,46 +18,10 @@ set -u
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LABEL="${1:-robot}"
 OUT_DIR="$PROJECT_DIR/robot-info/$LABEL-$(date +%Y-%m-%d-%H%M%S)"
-HUB_WIFI_ADDRESS="192.168.43.1:5555"
 APP_PACKAGE="com.qualcomm.ftcrobotcontroller"
 
-# ---- Find adb ----
-ADB=""
-for candidate in \
-    "$HOME/Library/Android/sdk/platform-tools/adb" \
-    "${ANDROID_HOME:-/nonexistent}/platform-tools/adb" \
-    "$(command -v adb 2>/dev/null)"; do
-    if [ -n "$candidate" ] && [ -x "$candidate" ]; then
-        ADB="$candidate"
-        break
-    fi
-done
-if [ -z "$ADB" ]; then
-    echo "Could not find adb. Install Android Studio, or its platform-tools, and run this again."
-    exit 1
-fi
-
-# ---- Find the Control Hub ----
-connected_device() {
-    "$ADB" devices | awk 'NR > 1 && $2 == "device" { print $1; exit }'
-}
-
-DEVICE="$(connected_device)"
-if [ -z "$DEVICE" ]; then
-    echo "No robot on USB. Trying the Control Hub's Wi-Fi address ($HUB_WIFI_ADDRESS)..."
-    "$ADB" connect "$HUB_WIFI_ADDRESS" >/dev/null 2>&1
-    sleep 2
-    DEVICE="$(connected_device)"
-fi
-if [ -z "$DEVICE" ]; then
-    echo
-    echo "Could not reach a Control Hub. Check that:"
-    echo "  - the robot is powered on and the hub's light is green,"
-    echo "  - the USB-C cable carries data (some only charge), OR"
-    echo "  - this computer has joined the Control Hub's Wi-Fi network."
-    echo "If REV Hardware Client is open and holding the connection, close it and try again."
-    exit 1
-fi
+source "$PROJECT_DIR/scripts/lib-hub.sh"
+require_control_hub
 
 run() { "$ADB" -s "$DEVICE" "$@"; }
 

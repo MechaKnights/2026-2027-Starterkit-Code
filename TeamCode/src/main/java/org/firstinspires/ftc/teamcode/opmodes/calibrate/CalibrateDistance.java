@@ -45,6 +45,8 @@ public final class CalibrateDistance extends CalibrationOpMode {
         telemetry.addLine("2. Mark where the robot is now (tape on the floor).");
         telemetry.addLine("3. Press START.");
         telemetry.addData("Current scale", "%.3f", calibration.get(key));
+        // Gyro check: turning the robot a quarter turn to the left by hand should read about +90.
+        telemetry.addData("Robot", drive.status());
     }
 
     @Override
@@ -61,6 +63,7 @@ public final class CalibrateDistance extends CalibrationOpMode {
         switch (state) {
             case MOVING:
                 telemetry.addLine("Moving...");
+                telemetry.addData("Robot", drive.status());
                 if (drive.update(getRuntime()) || getRuntime() > GIVE_UP_SECONDS) {
                     drive.stop();
                     state = State.MEASURING;

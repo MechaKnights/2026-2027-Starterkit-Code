@@ -18,40 +18,16 @@
 set -u
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ADB="$HOME/Library/Android/sdk/platform-tools/adb"
-[ -x "$ADB" ] || ADB="$(command -v adb 2>/dev/null)"
 APK="$PROJECT_DIR/dist/TeamCode-mecanum-debug.apk"
 CONFIG="$PROJECT_DIR/docs/robot-configs/mecanum.xml"
-HUB_WIFI_ADDRESS="192.168.43.1:5555"
 
-if [ -z "$ADB" ] || [ ! -x "$ADB" ]; then
-    echo "Could not find adb. Install Android Studio and run this again."
-    exit 1
-fi
 if [ ! -f "$APK" ]; then
     echo "The mecanum app has not been built yet: $APK"
     exit 1
 fi
 
-connected_device() {
-    "$ADB" devices | awk 'NR > 1 && $2 == "device" { print $1; exit }'
-}
-
-DEVICE="$(connected_device)"
-if [ -z "$DEVICE" ]; then
-    # Clear any stale Wi-Fi connection ("device offline") before trying again.
-    echo "Looking for the Control Hub (this can take a minute if it is not reachable)..."
-    "$ADB" disconnect >/dev/null 2>&1
-    "$ADB" connect "$HUB_WIFI_ADDRESS" >/dev/null 2>&1
-    sleep 2
-    DEVICE="$(connected_device)"
-fi
-if [ -z "$DEVICE" ]; then
-    echo "Could not reach the Control Hub."
-    echo "Check that the robot is on and that this computer is on the Control Hub's Wi-Fi network,"
-    echo "or connected to it with a USB-C cable. Close REV Hardware Client if it is open."
-    exit 1
-fi
+source "$PROJECT_DIR/scripts/lib-hub.sh"
+require_control_hub
 echo "Connected to $DEVICE."
 
 echo "Adding the \"mecanum\" robot configuration..."
