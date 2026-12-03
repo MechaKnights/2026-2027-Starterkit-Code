@@ -48,6 +48,12 @@ connect_with_limit() {
 require_control_hub() {
     pick_device "Control Hub"
     if [ -z "$DEVICE" ]; then
+        # REV Hardware Client holds its own connection to the hub, which leaves ours "offline".
+        if pgrep -f "REV Hardware Client" >/dev/null 2>&1; then
+            echo "REV Hardware Client is open, and it blocks this script from reaching the Control Hub."
+            echo "Quit it completely (click it, then press Command+Q) and run this again."
+            exit 1
+        fi
         echo "Looking for the Control Hub on its Wi-Fi (this can take a minute)..."
         # A connection left over from an earlier visit shows as "offline" and blocks a new one,
         # and the hub can take a while to answer, so clear it and try several times.
@@ -82,7 +88,7 @@ require_control_hub() {
             echo "Wait until the hub's light is solid green (about a minute after power on), then run this again."
         else
             echo "The Control Hub is answering on Wi-Fi but would not let this computer in."
-            echo "Close REV Hardware Client and Android Studio, turn the robot off and on, and run this again."
+            echo "Turn the robot off and on, wait for the hub's light to turn green, and run this again."
         fi
         echo "A USB cable from this computer to the Control Hub (the box on the robot) also works."
         # Save what this computer could see, so it can be looked at later when back online.
