@@ -25,16 +25,42 @@ pick_device() {
     DEVICE="$(list_devices | awk -F '\t' -v want="$1" 'index($2, want) { print $1; exit }')"
 }
 
+# True when this computer has an address on the Control Hub's Wi-Fi network (192.168.43.x).
+on_hub_wifi() {
+    local hub_ip="${HUB_WIFI_ADDRESS%%:*}"
+    ifconfig 2>/dev/null | grep -q "inet ${hub_ip%.*}\\."
+}
+
+# Tries to connect to the hub over Wi-Fi, giving up after 8 seconds instead of hanging.
+connect_with_limit() {
+    "$ADB" connect "$HUB_WIFI_ADDRESS" >/dev/null 2>&1 &
+    local pid=$! waited=0
+    while kill -0 "$pid" 2>/dev/null && [ "$waited" -lt 8 ]; do
+        sleep 1
+        waited=$((waited + 1))
+    done
+    kill "$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null
+}
+
 # Sets DEVICE to a connected Control Hub, trying its Wi-Fi address if none is on USB.
 # Exits with a plain explanation if there is none, and never settles for a Driver Hub.
 require_control_hub() {
     pick_device "Control Hub"
     if [ -z "$DEVICE" ]; then
         echo "Looking for the Control Hub on its Wi-Fi (this can take a minute)..."
-        "$ADB" disconnect "$HUB_WIFI_ADDRESS" >/dev/null 2>&1
-        "$ADB" connect "$HUB_WIFI_ADDRESS" >/dev/null 2>&1
-        sleep 2
-        pick_device "Control Hub"
+        # A connection left over from an earlier visit shows as "offline" and blocks a new one,
+        # and the hub can take a while to answer, so clear it and try several times.
+        if on_hub_wifi; then
+            for attempt in 1 2 3 4 5 6; do
+                "$ADB" disconnect "$HUB_WIFI_ADDRESS" >/dev/null 2>&1
+                connect_with_limit
+                sleep 2
+                pick_device "Control Hub"
+                [ -n "$DEVICE" ] && break
+                [ "$attempt" = 3 ] && "$ADB" kill-server >/dev/null 2>&1
+            done
+        fi
     fi
     if [ -z "$DEVICE" ]; then
         echo
@@ -45,9 +71,32 @@ require_control_hub() {
             echo "$others" | awk -F '\t' '{ print "  - " $2 " (" $1 ")" }'
             echo "The Driver Hub is the handheld screen. The robot app does not go on it."
         fi
-        echo "Check that the robot is on, and that this computer has joined the Control Hub's Wi-Fi"
-        echo "network or is plugged into the Control Hub (the box on the robot) with a USB cable."
-        echo "Close REV Hardware Client if it is open."
+        hub_ip="${HUB_WIFI_ADDRESS%%:*}"
+        if ! on_hub_wifi; then
+            echo "This computer is NOT on the Control Hub's Wi-Fi right now."
+            echo "Join the robot's Wi-Fi network (its name is on the Driver Station's Program and"
+            echo "Manage screen), wait until the Wi-Fi icon stops searching, and run this again."
+            echo "If the Mac keeps hopping back to another network, turn that network's Auto-Join off."
+        elif ! ping -c 1 -t 3 "$hub_ip" >/dev/null 2>&1; then
+            echo "This computer is on the Control Hub's Wi-Fi, but the hub is not answering."
+            echo "Wait until the hub's light is solid green (about a minute after power on), then run this again."
+        else
+            echo "The Control Hub is answering on Wi-Fi but would not let this computer in."
+            echo "Close REV Hardware Client and Android Studio, turn the robot off and on, and run this again."
+        fi
+        echo "A USB cable from this computer to the Control Hub (the box on the robot) also works."
+        # Save what this computer could see, so it can be looked at later when back online.
+        report_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/robot-info"
+        report="$report_dir/connect-failure-$(date +%Y-%m-%d-%H%M%S).txt"
+        mkdir -p "$report_dir"
+        {
+            echo "== $(date) =="
+            echo "== network addresses =="; ifconfig 2>/dev/null | grep -E "^[a-z0-9]+:|inet "
+            echo "== ping $hub_ip =="; ping -c 2 -t 3 "$hub_ip" 2>&1 | tail -3
+            echo "== adb devices =="; "$ADB" devices -l 2>&1
+        } > "$report" 2>&1
+        echo
+        echo "Details saved in: $report"
         exit 1
     fi
 }

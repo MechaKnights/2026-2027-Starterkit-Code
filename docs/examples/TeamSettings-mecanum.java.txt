@@ -37,14 +37,10 @@ public class TeamSettings extends MecanumDefaults {
                 intakeOn(),              // roller and both intake servos, on for the whole pickup
                 strafe(-50),             // slide right at half speed, along the wall, to the Garden
                 drive(12),               // push into the Pollen at half speed
+                waitSeconds(3),          // keep collecting
                 drive(-12),
-                intakeOff(),
-                launcherOn(),            // spin up on the way back
-                strafe(50).speed(0.7),   // quicker slide back
-                drive(12),               // back against the wall, in front of the Hive
-                launch(5),
-                drive(-12),
-                strafe(-50).speed(0.8),  // fast slide right, back to the Garden corner
-                drive(-84).speed(0.8));  // straight back along the side wall to park (Red: A5, Blue: F2)
+                strafe(8),               // 8 in off the side wall, to clear the Flower on the way back
+                drive(-84).speed(0.8),   // straight back along the side wall to park (Red: A5, Blue: F2)
+                intakeOff());
     }
 }
