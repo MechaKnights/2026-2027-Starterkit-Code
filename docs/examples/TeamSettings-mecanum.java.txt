@@ -34,12 +34,12 @@ public class TeamSettings extends MecanumDefaults {
         // line next to the Hive tile (Red: tile B1 at the B1/C1 line, Blue: tile E6 at the D6/E6 line).
         routine("Cycle",
                 drive(-6),               // back off the wall so the robot has room to turn
-                turn(45),                // turn left to point at the Hive
+                turn(-45),               // turn right to point at the Hive
                 launch(5),               // launch the 4 preloaded Pollen
-                turn(-45),               // square up to the wall again
+                turn(45),                // square up to the wall again
                 drive(-6),
                 intakeOn(),              // roller and both intake servos, on for the whole pickup
-                strafe(-26),             // slide right at half speed, along the wall, to the Garden
+                strafe(-30),             // slide right at half speed, along the wall, to the Garden
                 drive(12),               // push into the Pollen at half speed
                 waitSeconds(3),          // keep collecting
                 drive(-12),

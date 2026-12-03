@@ -61,9 +61,12 @@ require_control_hub() {
             for attempt in 1 2 3 4 5 6; do
                 "$ADB" disconnect "$HUB_WIFI_ADDRESS" >/dev/null 2>&1
                 connect_with_limit
-                sleep 2
-                pick_device "Control Hub"
-                [ -n "$DEVICE" ] && break
+                # The hub can show as "offline" for a few seconds after connecting. Give it time.
+                for wait_second in 1 2 3 4 5 6 7 8 9 10; do
+                    sleep 1
+                    pick_device "Control Hub"
+                    [ -n "$DEVICE" ] && break 2
+                done
                 [ "$attempt" = 3 ] && "$ADB" kill-server >/dev/null 2>&1
             done
         fi
