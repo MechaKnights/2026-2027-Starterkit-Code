@@ -71,11 +71,13 @@ require_control_hub() {
     pick_device "Control Hub"
     if [ -z "$DEVICE" ]; then
         quit_rev_hardware_client
-        echo "Looking for the Control Hub on its Wi-Fi (this can take a minute)..."
+        echo "Looking for the Control Hub on its Wi-Fi (up to 40 seconds)..."
         # A connection left over from an earlier visit shows as "offline" and blocks a new one,
         # and the hub can take a while to answer, so clear it and try several times.
         if on_hub_wifi; then
-            for attempt in 1 2 3 4 5 6; do
+            # Both loads that worked started from a freshly started adb, so always start fresh.
+            "$ADB" kill-server >/dev/null 2>&1
+            for attempt in 1 2 3; do
                 "$ADB" disconnect "$HUB_WIFI_ADDRESS" >/dev/null 2>&1
                 connect_with_limit
                 # The hub can show as "offline" for a few seconds after connecting. Give it time.
@@ -84,7 +86,7 @@ require_control_hub() {
                     pick_device "Control Hub"
                     [ -n "$DEVICE" ] && break 2
                 done
-                [ "$attempt" = 3 ] && "$ADB" kill-server >/dev/null 2>&1
+                "$ADB" kill-server >/dev/null 2>&1
             done
         fi
     fi
@@ -108,7 +110,21 @@ require_control_hub() {
             echo "Wait until the hub's light is solid green (about a minute after power on), then run this again."
         else
             echo "The Control Hub is answering on Wi-Fi but would not let this computer in."
-            echo "Turn the robot off and on, wait for the hub's light to turn green, and run this again."
+            if [ -n "${APK:-}" ] && [ -f "${APK:-}" ]; then
+                echo
+                echo "LOAD IT THROUGH THE WEB BROWSER INSTEAD (this does not need the blocked connection):"
+                echo "  1. A browser page is opening at http://$hub_ip:8080 . Click \"Manage\" at the top."
+                echo "  2. Scroll to \"Update Robot Controller App\" and click \"Select App...\"."
+                echo "  3. Choose this file (a Finder window is opening with it selected):"
+                echo "       $APK"
+                echo "  4. Click \"Update\" and wait for the robot to restart (about a minute)."
+                echo
+                open "http://$hub_ip:8080" >/dev/null 2>&1
+                open -R "$APK" >/dev/null 2>&1
+                echo "Or: turn the robot off and on, wait for the hub's light to turn green, and run this again."
+            else
+                echo "Turn the robot off and on, wait for the hub's light to turn green, and run this again."
+            fi
         fi
         echo "A USB cable from this computer to the Control Hub (the box on the robot) also works."
         # Save what this computer could see, so it can be looked at later when back online.

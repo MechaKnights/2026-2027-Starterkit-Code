@@ -34,27 +34,42 @@ public class TeamSettings extends TankDefaults {
         launcherTargetVelocity = 1250;   // encoder ticks per second
         launcherMinVelocity = 1200;      // only feed above this speed
 
+        // ---- Windmill ----
+        windmillFeedPower = -0.5;        // half speed: this robot's windmill is a super speed servo
+
         // ---- Driving ----
         driveSpeed = 0.5;                // 0 to 1
 
         // ---- Autos ----
-        // Start: intake against the wall, in front of your Hive (Red: tile C1, Blue: tile D6).
-        routine("Cycle",
-                launch(5),               // launch the 4 preloaded Pollen
-                drive(-12),              // back off the wall
-                turn(-90),               // face the Garden corner
-                drive(50),               // drive along the wall
+        // The 2-motor robot cannot slide sideways, so where the mecanum robot strafes, this one
+        // turns, drives, and turns back.
+
+        // "Hive Up" start: intake against the wall, one tile toward the Garden from the Hive tile,
+        // touching the line next to the Hive tile (tile B1 at the B1/C1 line).
+        routine("Hive Up",
+                drive(-4),               // back off the wall just enough to turn
+                turn(-30),               // turn right to point at the Hive
+                launch(2),               // launch the preloaded Pollen
+                turn(-52),               // keep turning right, to point straight at the Garden
                 intakeOn(),
-                turn(90),                // face the wall again
-                drive(12).speed(0.3),    // push into the Pollen slowly
-                drive(-12),
-                intakeOff(),
-                turn(-90),
-                launcherOn(),            // spin up on the way back
-                drive(-50),
-                turn(90),
-                drive(12),               // back against the wall, in front of the Hive
-                launch(5),
-                drive(-12));
+                drive(16),               // head for the Garden, closing in on the wall
+                turn(-8),                // line up along the wall
+                drive(14),               // run along the wall into the Garden corner, sweeping up Pollen
+                waitSeconds(3),          // keep collecting
+                drive(-4),               // back out the way it came in
+                turn(8),
+                drive(-16),
+                turn(91),                // point the back of the robot at parking
+                drive(-76),              // reverse to the near edge of parking (A5), clear of the Flower
+                intakeOff());
+
+        // "Hive Down" start: intake against the far wall in tile C6, touching the C6/D6 line.
+        routine("Hive Down",
+                waitSeconds(10),         // let the other robot finish first
+                launch(5),               // launch the 4 preloaded Pollen
+                drive(-12),              // back off the wall, clear of the Flower on the B6/C6 line
+                turn(90),                // turn left to face the side wall
+                drive(52));              // drive to the side wall, onto the far edge of parking (A5),
+                                         // opposite the Hive Up robot
     }
 }
