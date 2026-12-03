@@ -65,8 +65,11 @@ public class TeamSettings extends TankDefaults {
 
         // "Hive Down" start: intake against the far wall in tile C6, touching the C6/D6 line.
         routine("Hive Down",
-                waitSeconds(10),         // let the other robot finish first
+                waitSeconds(8.5),        // let the other robot finish first
+                launcherOn(),            // spin up for the last 1.5 seconds of the wait
+                waitSeconds(1.5),
                 launch(5),               // launch the 4 preloaded Pollen
+                launcherOff(),
                 drive(-12),              // back off the wall, clear of the Flower on the B6/C6 line
                 turn(90),                // turn left to face the side wall
                 drive(52));              // drive to the side wall, onto the far edge of parking (A5),

@@ -23,8 +23,8 @@ public class TeamSettings extends MecanumDefaults {
         windmillName = "windmill";
 
         // ---- Launcher ----
-        launcherTargetVelocity = 1350;   // encoder ticks per second
-        launcherMinVelocity = 1300;      // only feed above this speed
+        launcherTargetVelocity = 1300;   // encoder ticks per second
+        launcherMinVelocity = 1250;      // only feed above this speed
 
         // ---- Driving ----
         driveSpeed = 0.5;                // 0 to 1
@@ -36,7 +36,7 @@ public class TeamSettings extends MecanumDefaults {
                 launcherOn(),            // spin up right away, so it is at speed by the time we aim
                 drive(-6),               // back off the wall so the robot has room to turn
                 turn(-25),               // turn right to point at the Hive
-                launch(4),               // launch the 4 preloaded Pollen
+                launch(5),               // launch the 4 preloaded Pollen
                 launcherOff(),
                 turn(-65),               // keep turning right, so the front faces the side wall
                 strafe(7),               // slide left until the robot's side touches the starting wall
@@ -50,9 +50,10 @@ public class TeamSettings extends MecanumDefaults {
 
         // "Hive Down" start: intake against the far wall in tile C6, touching the C6/D6 line.
         routine("Hive Down",
-                launcherOn(),            // spin up right away
-                waitSeconds(10),         // let the other robot finish first
-                launch(4),               // launch the 4 preloaded Pollen
+                waitSeconds(8.5),        // let the other robot finish first
+                launcherOn(),            // spin up for the last 1.5 seconds of the wait
+                waitSeconds(1.5),
+                launch(5),               // launch the 4 preloaded Pollen
                 launcherOff(),
                 drive(-12),              // back off the wall, clear of the Flower on the B6/C6 line
                 strafe(52).speed(0.8));  // slide left to the side wall, onto the far edge of parking (A5),
