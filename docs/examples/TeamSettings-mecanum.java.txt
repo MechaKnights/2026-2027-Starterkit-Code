@@ -30,13 +30,13 @@ public class TeamSettings extends MecanumDefaults {
         driveSpeed = 0.5;                // 0 to 1
 
         // ---- Autos ----
-        // Start: intake against the wall, one tile toward the Garden from the Hive, touching the
-        // line next to the Hive tile (Red: tile B1 at the B1/C1 line, Blue: tile E6 at the D6/E6 line).
-        routine("Cycle",
+        // "Hive Up" start: intake against the wall, one tile toward the Garden from the Hive tile,
+        // touching the line next to the Hive tile (tile B1 at the B1/C1 line).
+        routine("Hive Up",
                 drive(-6),               // back off the wall so the robot has room to turn
-                turn(-45),               // turn right to point at the Hive
+                turn(-30),               // turn right to point at the Hive
                 launch(5),               // launch the 4 preloaded Pollen
-                turn(45),                // square up to the wall again
+                turn(30),                // square up to the wall again
                 drive(-6),
                 intakeOn(),              // roller and both intake servos, on for the whole pickup
                 strafe(-30),             // slide right at half speed, along the wall, to the Garden
@@ -44,8 +44,16 @@ public class TeamSettings extends MecanumDefaults {
                 waitSeconds(3),          // keep collecting
                 drive(-12),
                 strafe(8),               // 8 in off the side wall, to clear the Flower on the way back
-                drive(-67).speed(0.8),   // back along the side wall to the near edge of parking (Red: A5)
+                drive(-67).speed(0.8),   // back along the side wall to the near edge of parking (A5)
                 strafe(-8),              // against the side wall, just inside the parking tile
                 intakeOff());
+
+        // "Hive Down" start: intake against the far wall in tile C6, touching the C6/D6 line.
+        routine("Hive Down",
+                waitSeconds(15),         // let the other robot finish first
+                launch(5),               // launch the 4 preloaded Pollen
+                drive(-12),              // back off the wall, clear of the Flower on the B6/C6 line
+                strafe(52).speed(0.8));  // slide left to the side wall, onto the far edge of parking (A5),
+                                         // opposite the Hive Up robot
     }
 }

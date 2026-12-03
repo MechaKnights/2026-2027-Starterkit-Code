@@ -13,7 +13,7 @@ fi
 
 # Prints "<serial><TAB><model>" for every device adb can talk to.
 list_devices() {
-    "$ADB" devices | awk 'NR > 1 && $2 == "device" { print $1 }' | while IFS= read -r serial; do
+    "$ADB" devices 2>/dev/null | awk 'NR > 1 && $2 == "device" { print $1 }' | while IFS= read -r serial; do
         model="$("$ADB" -s "$serial" shell getprop ro.product.model </dev/null 2>/dev/null | tr -d '\r')"
         printf '%s\t%s\n' "$serial" "$model"
     done
@@ -43,17 +43,34 @@ connect_with_limit() {
     wait "$pid" 2>/dev/null
 }
 
+# REV Hardware Client keeps trying to connect to the hub itself, which leaves our connection
+# "offline". Quit it (it can be reopened afterwards), then restart adb so nothing stale is left.
+quit_rev_hardware_client() {
+    pgrep -f "REV Hardware Client" >/dev/null 2>&1 || return 0
+    echo "Quitting REV Hardware Client, because it blocks this script from reaching the Control Hub..."
+    osascript -e 'tell application "REV Hardware Client 2" to quit' >/dev/null 2>&1
+    local waited=0
+    while pgrep -f "REV Hardware Client" >/dev/null 2>&1 && [ "$waited" -lt 10 ]; do
+        sleep 1
+        waited=$((waited + 1))
+    done
+    if pgrep -f "REV Hardware Client" >/dev/null 2>&1; then
+        pkill -f "REV Hardware Client" >/dev/null 2>&1
+        sleep 1
+    fi
+    if pgrep -f "REV Hardware Client" >/dev/null 2>&1; then
+        echo "Could not quit REV Hardware Client. Quit it yourself (Command+Q) and run this again."
+        exit 1
+    fi
+    "$ADB" kill-server >/dev/null 2>&1
+}
+
 # Sets DEVICE to a connected Control Hub, trying its Wi-Fi address if none is on USB.
 # Exits with a plain explanation if there is none, and never settles for a Driver Hub.
 require_control_hub() {
     pick_device "Control Hub"
     if [ -z "$DEVICE" ]; then
-        # REV Hardware Client holds its own connection to the hub, which leaves ours "offline".
-        if pgrep -f "REV Hardware Client" >/dev/null 2>&1; then
-            echo "REV Hardware Client is open, and it blocks this script from reaching the Control Hub."
-            echo "Quit it completely (click it, then press Command+Q) and run this again."
-            exit 1
-        fi
+        quit_rev_hardware_client
         echo "Looking for the Control Hub on its Wi-Fi (this can take a minute)..."
         # A connection left over from an earlier visit shows as "offline" and blocks a new one,
         # and the hub can take a while to answer, so clear it and try several times.
