@@ -49,18 +49,20 @@ public class TeamSettings extends TankDefaults {
         routine("Hive Up",
                 drive(-4),               // back off the wall just enough to turn
                 turn(-30),               // turn right to point at the Hive
-                launch(5),               // launch the preloaded Pollen
-                turn(-45),               // keep turning right, angled in toward the starting wall
+                launch(5),               // launch the 4 preloaded Pollen
+                turn(-60),               // keep turning right, to face the side wall
                 intakeOn(),
-                drive(16),               // head for the Garden, closing in on the wall
-                turn(-15),               // line up along the wall, about 2 in closer than before
-                drive(14),               // run along the wall into the Garden corner, sweeping up Pollen
+                drive(26),               // drive along the wall to the Garden corner
+                turn(90),                // face the wall again
+                drive(4),                // push into the Pollen
                 waitSeconds(3),          // keep collecting
-                drive(-4),               // back out the way it came in
-                turn(15),
-                drive(-16),
-                turn(84),                // point the back of the robot at parking
-                drive(-84).speed(0.8),   // reverse to the near edge of parking (A5), clear of the Flower
+                drive(-4),
+                turn(-18),               // angle away from the side wall, to clear the Flower
+                drive(-25),
+                turn(18),                // straighten up, about 8 in off the side wall
+                drive(-25),              // back past the Flower
+                turn(18),                // angle back toward the side wall
+                drive(-27),              // stop close to the side wall, at the near edge of parking (A5)
                 intakeOff());
 
         // "Hive Down" start: intake against the far wall in tile C6, touching the C6/D6 line.
