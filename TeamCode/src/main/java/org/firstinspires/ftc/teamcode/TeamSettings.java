@@ -50,17 +50,17 @@ public class TeamSettings extends TankDefaults {
                 drive(-4),               // back off the wall just enough to turn
                 turn(-30),               // turn right to point at the Hive
                 launch(5),               // launch the preloaded Pollen
-                turn(-52),               // keep turning right, to point straight at the Garden
+                turn(-45),               // keep turning right, angled in toward the starting wall
                 intakeOn(),
                 drive(16),               // head for the Garden, closing in on the wall
-                turn(-8),                // line up along the wall
-                drive(18),               // run along the wall all the way into the Garden corner
+                turn(-15),               // line up along the wall, about 2 in closer than before
+                drive(14),               // run along the wall into the Garden corner, sweeping up Pollen
                 waitSeconds(3),          // keep collecting
-                drive(-8),               // back out the way it came in
-                turn(8),
+                drive(-4),               // back out the way it came in
+                turn(15),
                 drive(-16),
-                turn(91),                // point the back of the robot at parking
-                drive(-80),              // reverse to the near edge of parking (A5), clear of the Flower
+                turn(84),                // point the back of the robot at parking
+                drive(-84).speed(0.8),   // reverse to the near edge of parking (A5), clear of the Flower
                 intakeOff());
 
         // "Hive Down" start: intake against the far wall in tile C6, touching the C6/D6 line.
